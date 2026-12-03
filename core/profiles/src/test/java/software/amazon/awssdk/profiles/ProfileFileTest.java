@@ -816,25 +816,30 @@ public class ProfileFileTest {
     }
 
     @Test
-    public void daemonCredential_inCredentialsFile_isDroppedWithContinuations() {
+    public void daemonCredential_inCredentialsFile_isKept() {
         assertThat(credentialFileProfiles("[dev]\n"
-                                          + "credential_daemon =\n"
-                                          + "  sub = value\n"
-                                          + "aws_access_key_id = akid\n"
-                                          + "region = us-west-2\n"
-                                          + "  continued\n"))
-            .isEqualTo(profiles(profile("dev",
-                                        property("aws_access_key_id", "akid"),
-                                        property("region", "us-west-2\ncontinued"))));
+                                          + "credential_daemon = dev\n"))
+            .isEqualTo(profiles(profile("dev", property("credential_daemon", "dev"))));
     }
 
     @Test
-    public void daemonCredential_inCredentialsFileOnly_isAbsentAfterAggregation() {
+    public void daemonCredential_inCredentialsFileOnly_isPresentAfterAggregation() {
         assertThat(aggregateFileProfiles("[profile dev]\n"
                                          + "region = us-west-2\n",
                                          "[dev]\n"
                                          + "credential_daemon = dev\n"))
-            .isEqualTo(profiles(profile("dev", property("region", "us-west-2"))));
+            .isEqualTo(profiles(profile("dev",
+                                        property("credential_daemon", "dev"),
+                                        property("region", "us-west-2"))));
+    }
+
+    @Test
+    public void daemonCredential_inBothFiles_credentialsFileValueWins() {
+        assertThat(aggregateFileProfiles("[profile dev]\n"
+                                         + "credential_daemon = from-config\n",
+                                         "[dev]\n"
+                                         + "credential_daemon = from-credentials\n"))
+            .isEqualTo(profiles(profile("dev", property("credential_daemon", "from-credentials"))));
     }
 
     private ProfileFile configFile(String configFile) {

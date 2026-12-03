@@ -39,7 +39,7 @@ import software.amazon.awssdk.utils.cache.RefreshResult;
 
 /**
  * Loads short-lived credentials from a local credential daemon over a Unix domain socket. This is used to support the
- * {@code credential_daemon} setting in the shared config file.
+ * {@code credential_daemon} profile setting, read from the shared config and credentials files.
  *
  * <p>
  * Each fetch opens a new connection to the daemon and sends one JSON-RPC 2.0 {@code credential/get} request. The socket is
